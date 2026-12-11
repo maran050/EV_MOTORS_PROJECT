@@ -1,5 +1,0 @@
-| الدور | اسم المستخدم | البريد الإلكتروني | كلمة المرور | رمز 2FA |
-| --- | --- | --- | --- | --- |
-| مدير النظام (Admin) | `admin` | `admin@evmotors.local` | `Admin@2026!` | `774411` |
-| حساب تاجر (2FA) | `dealer_mfa` | `dealer@evmotors-partner.com` | `Dealer@2026!` | `482910` |
-| عميل عادي | `yusef` | `yusef@example.com` | `Customer@2026!` | غير مفعّل |
