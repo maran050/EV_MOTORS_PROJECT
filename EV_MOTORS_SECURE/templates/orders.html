@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}My Orders — EV MOTORS{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1.2rem;">My EV Orders</h1>
+
+{% if orders %}
+<div style="display:grid; gap:1rem;">
+  {% for o in orders %}
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.8rem; margin-bottom:0.8rem;">
+      <div>
+        <strong>Order #{{ o.order_number }}</strong>
+        <div class="muted" style="font-size:0.85rem;">Placed {{ o.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.8rem;">
+        <span class="badge {% if o.status in ['confirmed','paid','delivered'] %}badge-green{% else %}badge-warn{% endif %}">
+          {{ o.status|upper }}
+        </span>
+        <strong class="price" style="font-size:1.15rem;">${{ "{:,.2f}".format(o.total_amount) }}</strong>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Unit Price</th><th>Quantity</th><th>Line Total</th></tr>
+        </thead>
+        <tbody>
+          {% for item in o.items %}
+          <tr>
+            <td>{{ item.product_name }}</td>
+            <td>${{ "{:,.2f}".format(item.unit_price) }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ "{:,.2f}".format(item.line_total) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="muted" style="font-size:0.85rem; margin-top:0.7rem;">
+      Payments recorded: {{ o.payments|length }}
+      {% if o.payments %} ({{ o.payments[0].transaction_ref }} — {{ o.payments[0].status }}){% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>No orders yet</h3>
+  <p class="muted" style="margin:0.5rem 0 1rem;">Your confirmed EV reservations and purchases will appear here.</p>
+  <a href="/cars" class="btn btn-primary">Explore Vehicles</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EV MOTORS{% endblock %}</title>
+  {% if csrf_token %}<meta name="csrf-token" content="{{ csrf_token }}">{% endif %}
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  {% if env_mode == "vulnerable" %}
+  <div class="env-banner env-vuln">TRAINING LAB ENVIRONMENT (EV_MOTORS_VULNERABLE) — LOCALHOST ONLY</div>
+  {% else %}
+  <div class="env-banner env-sec">HARDENED PRODUCTION EDITION (EV_MOTORS_SECURE)</div>
+  {% endif %}
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <span class="brand-bolt">⚡</span>
+        <span>EV MOTORS</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/cars">Electric Cars</a>
+        <a href="/compare">Compare</a>
+        <a href="/search">Filters</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        {% if is_admin %}
+        <a href="/admin" style="color: var(--green);">Admin</a>
+        {% endif %}
+      </nav>
+
+      <form action="/search" method="get" class="nav-search">
+        <input type="text" name="q" placeholder="Search EVs..." value="{{ q or '' }}">
+        <button type="submit">Go</button>
+      </form>
+
+      <div class="nav-actions">
+        <a href="/wishlist" class="btn btn-outline btn-sm">♡ Wishlist</a>
+        <a href="/cart" class="cart-pill">🛒 Cart <span id="nav-cart-count" class="cart-count">{{ cart_count }}</span></a>
+        {% if user %}
+          <a href="/orders" class="btn btn-outline btn-sm">Orders</a>
+          <a href="/profile" class="btn btn-primary btn-sm">{{ user.username }}</a>
+          <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+        {% else %}
+          <a href="/login" class="btn btn-outline btn-sm">Login</a>
+          <a href="/register" class="btn btn-primary btn-sm">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem;">
+      <div>
+        <strong>⚡ EV MOTORS</strong> — Next-Generation Electric Mobility Platform
+      </div>
+      <div>
+        <a href="/cars">Fleet</a> · <a href="/compare">Compare</a> · <a href="/about">About</a> · <a href="/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast"></div>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

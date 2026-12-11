@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart — EV MOTORS{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1.2rem;">Shopping Cart</h1>
+
+{% if totals["items"] %}
+<div class="grid grid-2" style="grid-template-columns:1.5fr 0.9fr; align-items:start;">
+  <div class="panel table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Vehicle / Item</th>
+          <th>Unit Price</th>
+          <th>Quantity</th>
+          <th>Line Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in totals["items"] %}
+        <tr>
+          <td>
+            <strong>{{ row.item.product.name }}</strong>
+            <div class="muted" style="font-size:0.8rem;">{{ row.item.product.brand }} · Stock: {{ row.item.product.stock }}</div>
+          </td>
+          <td>${{ "{:,.2f}".format(row.unit_price) }}</td>
+          <td>
+            <div style="display:flex; gap:0.4rem; align-items:center;">
+              <input type="number" id="qty-{{ row.item.product_id }}" value="{{ row.item.quantity }}" class="form-control" style="width:85px; padding:0.4rem;">
+              <button class="btn btn-outline btn-sm" onclick="updateCartItem({{ row.item.product_id }})">Update</button>
+            </div>
+          </td>
+          <td><strong>${{ "{:,.2f}".format(row.line_total) }}</strong></td>
+          <td>
+            <button class="btn btn-danger btn-sm" onclick="removeCartItem({{ row.item.product_id }})">Remove</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-bottom:1rem;">Order Summary</h3>
+    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+      <span class="muted">Subtotal</span><strong>${{ "{:,.2f}".format(totals.subtotal) }}</strong>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+      <span class="muted">Discount</span><strong style="color:var(--green);">-${{ "{:,.2f}".format(totals.discount_amount) }}</strong>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+      <span class="muted">Estimated Tax (5%)</span><strong>${{ "{:,.2f}".format(totals.tax_amount) }}</strong>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+      <span class="muted">EV Enclosed Delivery</span><strong>${{ "{:,.2f}".format(totals.shipping_fee) }}</strong>
+    </div>
+    <hr style="border-color:var(--border); margin-bottom:1rem;">
+    <div style="display:flex; justify-content:space-between; font-size:1.25rem; margin-bottom:1.2rem;">
+      <strong>Total</strong><strong class="price">${{ "{:,.2f}".format(totals.total_amount) }}</strong>
+    </div>
+
+    <div class="form-group">
+      <label>Promo Coupon (Try: EVWELCOME10 or CLEAN20)</label>
+      <div style="display:flex; gap:0.5rem;">
+        <input id="coupon-code" type="text" class="form-control" placeholder="Coupon code">
+        <button class="btn btn-outline btn-sm" onclick="applyCoupon()">Apply</button>
+      </div>
+    </div>
+
+    <a href="/checkout" class="btn btn-primary" style="width:100%;">Proceed to Checkout →</a>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>Your EV Motors cart is empty</h3>
+  <p class="muted" style="margin:0.5rem 0 1.2rem;">Browse our electric vehicles and charging hardware to configure your order.</p>
+  <a href="/cars" class="btn btn-primary">Explore Electric Cars</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+async function updateCartItem(productId) {
+  const qty = Number(document.getElementById("qty-" + productId).value);
+  try {
+    await apiPost("/api/cart/update", { product_id: productId, quantity: qty });
+    window.location.reload();
+  } catch (e) { showToast(e.message, true); }
+}
+async function removeCartItem(productId) {
+  try {
+    await apiPost("/api/cart/remove", { product_id: productId });
+    window.location.reload();
+  } catch (e) { showToast(e.message, true); }
+}
+async function applyCoupon() {
+  const code = document.getElementById("coupon-code").value;
+  try {
+    await apiPost("/api/cart/apply-coupon", { code });
+    window.location.reload();
+  } catch (e) { showToast(e.message, true); }
+}
+</script>
+{% endblock %}

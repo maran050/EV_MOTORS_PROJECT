@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Checkout — EV MOTORS{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1rem;">EV Motors Checkout</h1>
+
+<div class="stepper">
+  <div class="step-item active" id="step-ind-1">1. Delivery & Shipping</div>
+  <div class="step-item" id="step-ind-2">2. Mock Payment</div>
+  <div class="step-item" id="step-ind-3">3. Confirm Order</div>
+</div>
+
+{% if cart.items or active_order %}
+<div class="grid grid-2" style="align-items:start;">
+  <div class="panel">
+    <div id="checkout-step-1">
+      <h3 style="margin-bottom:1rem;">Step 1: Delivery Address</h3>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input id="ship-name" class="form-control" value="{{ user.full_name }}">
+      </div>
+      <div class="form-group">
+        <label>Street Address</label>
+        <input id="ship-street" class="form-control" value="{{ addresses[0].street if addresses else '100 Volt Avenue' }}">
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>City</label><input id="ship-city" class="form-control" value="{{ addresses[0].city if addresses else 'Austin' }}"></div>
+        <div class="form-group"><label>Country</label><input id="ship-country" class="form-control" value="{{ addresses[0].country if addresses else 'USA' }}"></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Postal Code</label><input id="ship-postal" class="form-control" value="{{ addresses[0].postal_code if addresses else '78701' }}"></div>
+        <div class="form-group"><label>Phone</label><input id="ship-phone" class="form-control" value="{{ user.phone or '+1-555-0199' }}"></div>
+      </div>
+      <input type="hidden" id="ship-fee" value="{{ totals.shipping_fee }}">
+      <button class="btn btn-primary" onclick="submitShipping()">Continue to Payment →</button>
+    </div>
+
+    <div id="checkout-step-2" style="display:none;">
+      <h3 style="margin-bottom:1rem;">Step 2: Mock Payment Gateway (Training Lab Only)</h3>
+      <div class="alert alert-info">No real money or card processor is connected. This simulates EV reservation payment.</div>
+      <div class="form-group">
+        <label>Payment Method</label>
+        <select id="pay-method" class="form-control">
+          <option value="mock_card">Mock Visa / Mastercard</option>
+          <option value="mock_wire">Mock EV Fleet Wire</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Test Card Last 4 Digits</label>
+        <input id="pay-last4" class="form-control" value="4242">
+      </div>
+      <button class="btn btn-primary" onclick="submitPayment()">Pay & Continue →</button>
+    </div>
+
+    <div id="checkout-step-3" style="display:none;">
+      <h3 style="margin-bottom:1rem;">Step 3: Final Confirmation</h3>
+      <p class="muted" style="margin-bottom:1rem;">Order ID: <strong id="confirm-order-num"></strong></p>
+      <button class="btn btn-primary" onclick="confirmOrder()">Confirm EV Order ✓</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 style="margin-bottom:1rem;">Checkout Summary</h3>
+    {% for row in totals["items"] %}
+    <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+      <span>{{ row.item.product.name }} × {{ row.item.quantity }}</span>
+      <strong>${{ "{:,.2f}".format(row.line_total) }}</strong>
+    </div>
+    {% endfor %}
+    <hr style="border-color:var(--border); margin:0.9rem 0;">
+    <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><strong>${{ "{:,.2f}".format(totals.subtotal) }}</strong></div>
+    <div style="display:flex; justify-content:space-between;"><span>Discount</span><strong style="color:var(--green);">-${{ "{:,.2f}".format(totals.discount_amount) }}</strong></div>
+    <div style="display:flex; justify-content:space-between;"><span>Tax</span><strong>${{ "{:,.2f}".format(totals.tax_amount) }}</strong></div>
+    <div style="display:flex; justify-content:space-between;"><span>Shipping</span><strong>${{ "{:,.2f}".format(totals.shipping_fee) }}</strong></div>
+    <div style="display:flex; justify-content:space-between; font-size:1.3rem; margin-top:0.8rem;">
+      <strong>Final Total</strong><strong class="price">${{ "{:,.2f}".format(totals.total_amount) }}</strong>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>No items ready for checkout</h3>
+  <a href="/cars" class="btn btn-primary" style="margin-top:1rem;">Browse Vehicles</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentOrderId = {{ active_order.id if active_order else 'null' }};
+
+async function submitShipping() {
+  try {
+    const res = await apiPost("/api/checkout/shipping", {
+      full_name: document.getElementById("ship-name").value,
+      street: document.getElementById("ship-street").value,
+      city: document.getElementById("ship-city").value,
+      country: document.getElementById("ship-country").value,
+      postal_code: document.getElementById("ship-postal").value,
+      phone: document.getElementById("ship-phone").value,
+      shipping_fee: Number(document.getElementById("ship-fee").value),
+    });
+    currentOrderId = res.order_id;
+    document.getElementById("confirm-order-num").textContent = res.order_number;
+    document.getElementById("checkout-step-1").style.display = "none";
+    document.getElementById("checkout-step-2").style.display = "block";
+    document.getElementById("step-ind-1").classList.replace("active", "done");
+    document.getElementById("step-ind-2").classList.add("active");
+    showToast("Shipping saved. Order " + res.order_number);
+  } catch (e) { showToast(e.message, true); }
+}
+
+async function submitPayment() {
+  try {
+    await apiPost("/api/checkout/payment", {
+      order_id: currentOrderId,
+      method: document.getElementById("pay-method").value,
+      card_last4: document.getElementById("pay-last4").value,
+    });
+    document.getElementById("checkout-step-2").style.display = "none";
+    document.getElementById("checkout-step-3").style.display = "block";
+    document.getElementById("step-ind-2").classList.replace("active", "done");
+    document.getElementById("step-ind-3").classList.add("active");
+    showToast("Mock payment authorized");
+  } catch (e) { showToast(e.message, true); }
+}
+
+async function confirmOrder() {
+  try {
+    const res = await apiPost("/api/checkout/confirm", { order_id: currentOrderId });
+    showToast("Order confirmed: " + res.order_number);
+    window.location.href = "/orders";
+  } catch (e) { showToast(e.message, true); }
+}
+</script>
+{% endblock %}

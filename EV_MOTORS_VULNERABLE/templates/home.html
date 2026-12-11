@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}EV MOTORS — Clean Electric Performance{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="badge">800V ARCHITECTURE · ZERO EMISSIONS</span>
+    <h1>Drive the Future of <span>Electric Mobility</span></h1>
+    <p>Explore ultra-long-range sedans, tri-motor hypercars, and intelligent family SUVs engineered with zero-compromise clean energy performance.</p>
+    <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+      <a href="/cars" class="btn btn-primary">Explore Electric Cars →</a>
+      <a href="/compare" class="btn btn-outline">Compare Specifications</a>
+    </div>
+  </div>
+  <div>
+    <img src="/static/images/tesla-model-s.jpg" alt="Tesla Model S Plaid" class="card-img" style="border-radius:14px; border:1px solid var(--border);" loading="lazy">
+  </div>
+</section>
+
+<section style="margin-bottom:2.5rem;">
+  <div class="section-header">
+    <h2>Browse by Category</h2>
+    <a href="/search" class="btn btn-outline btn-sm">Advanced Filters</a>
+  </div>
+  <div class="grid grid-4">
+    {% for cat in categories %}
+    <a href="/cars?category={{ cat.slug }}" class="card card-body">
+      <span class="badge badge-green">CATEGORY</span>
+      <h3 style="margin:0.6rem 0 0.3rem;">{{ cat.name }}</h3>
+      <p class="muted" style="font-size:0.88rem;">{{ cat.description }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <div class="section-header">
+    <h2>Featured Electric Vehicles</h2>
+    <a href="/cars" class="btn btn-outline btn-sm">View All Fleet →</a>
+  </div>
+  <div class="grid grid-3">
+    {% for p in featured %}
+    <article class="card">
+      <a href="/cars/{{ p.slug }}">
+        <img src="{{ p.images[0].image_url if p.images else '/static/images/tesla-model-s.jpg' }}" alt="{{ p.name }}" class="card-img" loading="lazy">
+      </a>
+      <div class="card-body">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="badge">{{ p.brand }}</span>
+          <span class="muted" style="font-size:0.82rem;">{{ p.model_year }}</span>
+        </div>
+        <h3 style="margin:0.55rem 0 0.2rem;"><a href="/cars/{{ p.slug }}">{{ p.name }}</a></h3>
+        <div class="price">${{ "{:,.0f}".format(p.price) }}</div>
+        <div class="specs-row">
+          <div><small>Range</small><strong>{{ p.range_km }} km</strong></div>
+          <div><small>Battery</small><strong>{{ p.battery_kwh }} kWh</strong></div>
+          <div><small>Power</small><strong>{{ p.horsepower }} hp</strong></div>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addToCart({{ p.id }}, {{ p.price }})">Add to Cart</button>
+          <a href="/cars/{{ p.slug }}" class="btn btn-outline btn-sm">Details</a>
+          <button class="btn btn-outline btn-sm" onclick="addToCompare({{ p.id }})">⇄</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

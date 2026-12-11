@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — EV MOTORS{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem;">
+  <a href="/cars" class="muted">← Back to Electric Cars</a>
+</div>
+
+<div class="grid grid-2" style="align-items:start;">
+  <div class="panel">
+    <img id="main-ev-img" src="{{ product.images[0].image_url if product.images else '/static/images/tesla-model-s.jpg' }}" alt="{{ product.name }}" class="card-img" style="border-radius:12px;">
+    {% if product.images|length > 1 %}
+    <div style="display:flex; gap:0.6rem; margin-top:0.8rem;">
+      {% for img in product.images %}
+      <img src="{{ img.image_url }}" alt="{{ img.alt_text }}" loading="lazy"
+           style="width:110px; border-radius:8px; border:1px solid var(--border); cursor:pointer;"
+           onclick="document.getElementById('main-ev-img').src=this.src">
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="badge">{{ product.brand }} · {{ product.model_year }}</span>
+      <span class="badge badge-green">Stock: {{ product.stock }}</span>
+    </div>
+    <h1 style="margin:0.7rem 0 0.4rem;">{{ product.name }}</h1>
+    <div class="price" style="font-size:1.8rem; margin-bottom:1rem;">${{ "{:,.2f}".format(product.price) }}</div>
+    <p class="muted" style="margin-bottom:1.2rem;">{{ product.description }}</p>
+
+    <div class="specs-row" style="grid-template-columns:repeat(2,1fr); text-align:left; gap:0.9rem; padding:1rem;">
+      <div><small>Driving Range</small><strong>{{ product.range_km }} km</strong></div>
+      <div><small>Battery Capacity</small><strong>{{ product.battery_kwh }} kWh</strong></div>
+      <div><small>Charging Time</small><strong>{{ product.charging_time }}</strong></div>
+      <div><small>Power Output</small><strong>{{ product.horsepower }} hp</strong></div>
+      <div><small>Top Speed</small><strong>{{ product.top_speed_kmh }} km/h</strong></div>
+      <div><small>Seats</small><strong>{{ product.seats }}</strong></div>
+      <div style="grid-column:span 2;"><small>Charging System</small><strong>{{ product.charging_system }}</strong></div>
+    </div>
+
+    <div style="display:flex; gap:0.7rem; align-items:center; flex-wrap:wrap;">
+      <input id="detail-qty" type="number" value="1" min="1" class="form-control" style="width:90px;">
+      <button class="btn btn-primary" style="flex:1;"
+              onclick="addToCart({{ product.id }}, {{ product.price }}, document.getElementById('detail-qty').value)">
+        Add to Shopping Cart
+      </button>
+      <button class="btn btn-outline" onclick="toggleWishlist({{ product.id }}, this)">
+        {% if in_wishlist %}Saved ♥{% else %}Wishlist ♡{% endif %}
+      </button>
+      <button class="btn btn-outline" onclick="addToCompare({{ product.id }})">Compare ⇄</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

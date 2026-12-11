@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Two-Factor Verification — EV MOTORS{% endblock %}
+{% block content %}
+<div style="max-width:460px; margin:2rem auto;" class="panel">
+  <span class="badge">STEP 2 OF 2 · SECURITY CHECK</span>
+  <h1 style="margin:0.7rem 0 0.4rem;">Verify 2FA Code</h1>
+  <p class="muted" style="margin-bottom:1.2rem;">Enter your 6-digit authenticator code to complete sign-in.</p>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login/verify-2fa">
+    <div class="form-group">
+      <label>6-Digit Verification Code</label>
+      <input type="text" name="code" class="form-control" placeholder="e.g. 482910" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%;">Complete Verification</button>
+  </form>
+</div>
+{% endblock %}

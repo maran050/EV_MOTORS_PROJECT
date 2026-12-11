@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Wishlist — EV MOTORS{% endblock %}
+{% block content %}
+<h1 style="margin-bottom:1.2rem;">Saved Wishlist</h1>
+
+{% if items %}
+<div class="grid grid-3">
+  {% for p in items %}
+  <article class="card">
+    <a href="/cars/{{ p.slug }}">
+      <img src="{{ p.images[0].image_url if p.images else '/static/images/tesla-model-s.jpg' }}" alt="{{ p.name }}" class="card-img" loading="lazy">
+    </a>
+    <div class="card-body">
+      <span class="badge">{{ p.brand }}</span>
+      <h3 style="margin:0.5rem 0;">{{ p.name }}</h3>
+      <div class="price" style="margin-bottom:0.8rem;">${{ "{:,.2f}".format(p.price) }}</div>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addToCart({{ p.id }}, {{ p.price }})">Add to Cart</button>
+        <button class="btn btn-danger btn-sm" onclick="toggleWishlist({{ p.id }}, this).then(() => location.reload())">Remove</button>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>{% if user %}Your wishlist is empty{% else %}Sign in to save vehicles to your wishlist{% endif %}</h3>
+  <a href="{% if user %}/cars{% else %}/login{% endif %}" class="btn btn-primary" style="margin-top:1rem;">
+    {% if user %}Browse Electric Cars{% else %}Sign In{% endif %}
+  </a>
+</div>
+{% endif %}
+{% endblock %}

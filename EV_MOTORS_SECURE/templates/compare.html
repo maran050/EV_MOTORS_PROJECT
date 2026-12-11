@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Compare Electric Cars — EV MOTORS{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Compare Electric Vehicles</h1>
+    <p class="muted">Select up to 3 models to compare battery, range, power, and pricing side by side.</p>
+  </div>
+</div>
+
+<form method="get" action="/compare" class="panel" style="margin-bottom:1.5rem;">
+  <div style="display:flex; gap:0.8rem; flex-wrap:wrap; align-items:end;">
+    <div style="flex:1; min-width:240px;">
+      <label class="muted" style="font-size:0.85rem;">Comma-separated Vehicle IDs (e.g. 1,2,3)</label>
+      <input type="text" name="ids" class="form-control" value="{{ selected_ids|join(',') }}">
+    </div>
+    <button type="submit" class="btn btn-primary">Compare Models</button>
+  </div>
+  <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.9rem;">
+    {% for item in all_products %}
+    <a href="/compare?ids={{ (selected_ids[:2] + [item.id])|join(',') }}" class="badge">{{ item.id }}: {{ item.name }}</a>
+    {% endfor %}
+  </div>
+</form>
+
+{% if compared %}
+<div class="panel table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Specification</th>
+        {% for c in compared %}
+        <th>
+          <img src="{{ c.images[0].image_url if c.images else '/static/images/tesla-model-s.jpg' }}" alt="{{ c.name }}" style="width:160px; border-radius:8px; margin-bottom:0.5rem;" loading="lazy">
+          <div>{{ c.name }}</div>
+        </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Brand</td>{% for c in compared %}<td>{{ c.brand }}</td>{% endfor %}</tr>
+      <tr><td>Year</td>{% for c in compared %}<td>{{ c.model_year }}</td>{% endfor %}</tr>
+      <tr><td>Price</td>{% for c in compared %}<td class="price" style="font-size:1.05rem;">${{ "{:,.0f}".format(c.price) }}</td>{% endfor %}</tr>
+      <tr><td>Range (WLTP)</td>{% for c in compared %}<td>{{ c.range_km }} km</td>{% endfor %}</tr>
+      <tr><td>Battery Capacity</td>{% for c in compared %}<td>{{ c.battery_kwh }} kWh</td>{% endfor %}</tr>
+      <tr><td>Charging Time</td>{% for c in compared %}<td>{{ c.charging_time }}</td>{% endfor %}</tr>
+      <tr><td>Horsepower</td>{% for c in compared %}<td>{{ c.horsepower }} hp</td>{% endfor %}</tr>
+      <tr><td>Top Speed</td>{% for c in compared %}<td>{{ c.top_speed_kmh }} km/h</td>{% endfor %}</tr>
+      <tr><td>Seats</td>{% for c in compared %}<td>{{ c.seats }}</td>{% endfor %}</tr>
+      <tr><td>Charging System</td>{% for c in compared %}<td>{{ c.charging_system }}</td>{% endfor %}</tr>
+      <tr><td>Stock</td>{% for c in compared %}<td>{{ c.stock }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="empty-state"><h3>Select vehicles above to compare specifications.</h3></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Login — EV MOTORS{% endblock %}
+{% block content %}
+<div style="max-width:460px; margin:2rem auto;" class="panel">
+  <h1 style="margin-bottom:0.4rem;">Sign In to EV MOTORS</h1>
+  <p class="muted" style="margin-bottom:1.3rem;">Access your EV garage, wishlist, and active reservations.</p>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="post" action="/login">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" name="username" class="form-control" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" class="form-control" required>
+    </div>
+    <button type="submit" class="btn btn-primary" style="width:100%;">Sign In →</button>
+  </form>
+
+  <div style="display:flex; justify-content:space-between; margin-top:1rem; font-size:0.88rem;">
+    <a href="/forgot-password" class="muted">Forgot password?</a>
+    <a href="/register" style="color:var(--cyan);">Create account</a>
+  </div>
+</div>
+{% endblock %}

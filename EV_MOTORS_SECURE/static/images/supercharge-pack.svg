@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0c1c16"/><stop offset="100%" stop-color="#05080f"/></linearGradient></defs>
+  <rect width="640" height="360" rx="16" fill="url(#g)"/>
+  <rect x="145" y="85" width="350" height="190" rx="20" fill="#121e26" stroke="#00e676" stroke-width="3"/>
+  <path d="M335 120 L295 178 L325 178 L310 232 L360 164 L328 164 Z" fill="#00e676"/>
+  <text x="175" y="130" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="18" font-weight="700">EV MOTORS NETWORK</text>
+  <text x="320" y="318" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="16" font-weight="700" text-anchor="middle">Supercharging Credit Pack</text>
+</svg>

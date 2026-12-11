@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Electric Cars — EV MOTORS{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div>
+    <h1>Electric Vehicle Lineup</h1>
+    <p class="muted">Compare range, battery capacity, charging speed, and stock availability.</p>
+  </div>
+  <form method="get" action="/cars" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+    <select name="category" class="form-control" style="width:auto;" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for c in categories %}
+      <option value="{{ c.slug }}" {% if selected_category == c.slug %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="sort" class="form-control" style="width:auto;" onchange="this.form.submit()">
+      <option value="featured" {% if sort == "featured" %}selected{% endif %}>Featured</option>
+      <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+      <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest Model</option>
+      <option value="range_desc" {% if sort == "range_desc" %}selected{% endif %}>Longest Range</option>
+    </select>
+  </form>
+</div>
+
+{% if suggestion %}
+<div class="alert alert-info">
+  Did you mean <a href="/cars?q={{ suggestion }}" style="text-decoration:underline; font-weight:700;">{{ suggestion }}</a>?
+</div>
+{% endif %}
+
+{% if products %}
+<div class="grid grid-3">
+  {% for p in products %}
+  <article class="card">
+    <a href="/cars/{{ p.slug }}">
+      <img src="{{ p.images[0].image_url if p.images else '/static/images/tesla-model-s.jpg' }}" alt="{{ p.name }}" class="card-img" loading="lazy">
+    </a>
+    <div class="card-body">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="badge">{{ p.brand }}</span>
+        <span class="badge {% if p.stock > 0 %}badge-green{% else %}badge-danger{% endif %}">
+          {% if p.stock > 0 %}{{ p.stock }} in stock{% else %}Out of stock{% endif %}
+        </span>
+      </div>
+      <h3 style="margin:0.6rem 0 0.2rem;"><a href="/cars/{{ p.slug }}">{{ p.name }}</a></h3>
+      <div class="price">${{ "{:,.2f}".format(p.price) }}</div>
+      <div class="specs-row">
+        <div><small>Range</small><strong>{{ p.range_km }} km</strong></div>
+        <div><small>Battery</small><strong>{{ p.battery_kwh }} kWh</strong></div>
+        <div><small>Top Speed</small><strong>{{ p.top_speed_kmh }} km/h</strong></div>
+      </div>
+      <div style="display:flex; gap:0.5rem;">
+        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="addToCart({{ p.id }}, {{ p.price }})">Add to Cart</button>
+        <button class="btn btn-outline btn-sm" onclick="toggleWishlist({{ p.id }}, this)">♡</button>
+        <button class="btn btn-outline btn-sm" onclick="addToCompare({{ p.id }})">⇄</button>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>No electric vehicles matched your filter</h3>
+  <p class="muted" style="margin:0.5rem 0 1rem;">Try clearing filters or browsing the full lineup.</p>
+  <a href="/cars" class="btn btn-primary">Reset Lineup</a>
+</div>
+{% endif %}
+{% endblock %}

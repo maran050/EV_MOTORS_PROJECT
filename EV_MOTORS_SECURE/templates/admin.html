@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — EV MOTORS{% endblock %}
+{% block content %}
+<div class="section-header">
+  <div>
+    <span class="badge badge-green">ADMINISTRATION</span>
+    <h1>EV MOTORS Admin Dashboard</h1>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:1.8rem;">
+  <div class="panel"><div class="muted">Total Models</div><h2>{{ products|length }}</h2></div>
+  <div class="panel"><div class="muted">Total Orders</div><h2>{{ orders|length }}</h2></div>
+  <div class="panel"><div class="muted">Registered Users</div><h2>{{ users|length }}</h2></div>
+  <div class="panel"><div class="muted">Audit Entries</div><h2>{{ logs|length }}</h2></div>
+</div>
+
+<div class="grid grid-2" style="align-items:start; margin-bottom:2rem;">
+  <div class="panel">
+    <h3 style="margin-bottom:1rem;">Add New Electric Vehicle</h3>
+    <form method="post" action="/admin/products/create" enctype="multipart/form-data" onsubmit="return validateProductImages()">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group"><label>Vehicle Name</label><input name="name" class="form-control" required></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Brand</label><input name="brand" class="form-control" required></div>
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category_id" class="form-control">
+            {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Price ($)</label><input type="number" step="0.01" name="price" class="form-control" required></div>
+        <div class="form-group"><label>Stock</label><input type="number" name="stock" class="form-control" value="10" required></div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Range (km)</label><input type="number" name="range_km" class="form-control" value="550"></div>
+        <div class="form-group"><label>Battery (kWh)</label><input type="number" step="0.1" name="battery_kwh" class="form-control" value="98"></div>
+      </div>
+      <div class="form-group">
+        <label>Vehicle Images (Minimum 3 images required)</label>
+        <input type="file" name="images" id="product-images-input" class="form-control" accept="image/jpeg,image/png,image/webp" multiple required onchange="previewSelectedImages(this)">
+        <small id="images-count-hint" class="muted" style="display:block; margin-top:0.35rem;">Select at least 3 photos (JPG, PNG, WEBP).</small>
+        <div id="images-preview-grid" style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem;"></div>
+      </div>
+      <div class="form-group"><label>Description</label><textarea name="description" class="form-control" rows="2"></textarea></div>
+      <button type="submit" class="btn btn-primary">Publish Vehicle</button>
+    </form>
+  </div>
+
+  <div class="panel table-wrap">
+    <h3 style="margin-bottom:1rem;">Recent Orders</h3>
+    <table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Update</th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>{{ o.order_number }}</td>
+          <td>{{ o.user.username if o.user else o.user_id }}</td>
+          <td>${{ "{:,.2f}".format(o.total_amount) }}</td>
+          <td><span class="badge">{{ o.status }}</span></td>
+          <td>
+            <form method="post" action="/admin/orders/{{ o.id }}/status" style="display:flex; gap:0.4rem;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <select name="status" class="form-control" style="padding:0.3rem; width:auto;">
+                <option value="pending_payment">pending_payment</option>
+                <option value="paid">paid</option>
+                <option value="confirmed">confirmed</option>
+                <option value="delivered">delivered</option>
+                <option value="cancelled">cancelled</option>
+              </select>
+              <button class="btn btn-outline btn-sm">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel table-wrap" style="margin-bottom:2rem;">
+  <h3 style="margin-bottom:1rem;">Vehicle Fleet & Images</h3>
+  <table>
+    <thead><tr><th>Photo</th><th>Vehicle</th><th>Brand</th><th>Price</th><th>Images</th><th>Stock</th></tr></thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td><img src="{{ p.images[0].image_url if p.images else '/static/images/tesla-model-s.jpg' }}" alt="{{ p.name }}" style="width:76px; height:44px; object-fit:cover; border-radius:6px;"></td>
+        <td><a href="/cars/{{ p.slug }}" style="color:var(--cyan); font-weight:600;">{{ p.name }}</a></td>
+        <td>{{ p.brand }}</td>
+        <td>${{ "{:,.2f}".format(p.price) }}</td>
+        <td><span class="badge badge-green">{{ p.images|length }} photos</span></td>
+        <td>{{ p.stock }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel table-wrap">
+  <h3 style="margin-bottom:1rem;">Security & Audit Logs</h3>
+  <table>
+    <thead><tr><th>Time</th><th>Action</th><th>Resource</th><th>Details</th></tr></thead>
+    <tbody>
+      {% for l in logs %}
+      <tr>
+        <td class="muted">{{ l.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td><span class="badge">{{ l.action }}</span></td>
+        <td>{{ l.resource }}</td>
+        <td>{{ l.details }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function previewSelectedImages(input) {
+  const grid = document.getElementById("images-preview-grid");
+  const hint = document.getElementById("images-count-hint");
+  grid.innerHTML = "";
+  const files = Array.from(input.files || []);
+  hint.textContent = files.length + " image(s) selected" + (files.length < 3 ? " — minimum 3 required!" : " ✓");
+  hint.style.color = files.length < 3 ? "#fca5a5" : "#86efac";
+  files.slice(0, 6).forEach((file) => {
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+    img.style.width = "72px";
+    img.style.height = "44px";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "6px";
+    img.style.border = "1px solid var(--border)";
+    grid.appendChild(img);
+  });
+}
+function validateProductImages() {
+  const input = document.getElementById("product-images-input");
+  const count = (input && input.files) ? input.files.length : 0;
+  if (count < 3) {
+    showToast("Please upload at least 3 images for the vehicle.", true);
+    return false;
+  }
+  return true;
+}
+</script>
+{% endblock %}
